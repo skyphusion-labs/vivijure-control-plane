@@ -127,7 +127,7 @@ export async function signSigV4(req: SigV4Request): Promise<SigV4Result> {
   const scope = `${date}/${req.region}/${req.service}/aws4_request`;
   const stringToSign = ["AWS4-HMAC-SHA256", req.amzDate, scope, await sha256Hex(canonicalRequest)].join("\n");
 
-  let key = ENC.encode(`AWS4${req.secretAccessKey}`);
+  let key: Uint8Array = ENC.encode(`AWS4${req.secretAccessKey}`);
   for (const part of [date, req.region, req.service, "aws4_request"]) key = await hmac(key, part);
   const signature = toHex(await hmac(key, stringToSign));
 
