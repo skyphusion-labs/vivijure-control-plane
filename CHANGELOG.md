@@ -6,6 +6,13 @@ is a separate product on a separate cadence).
 
 ## Unreleased
 
+### fix(sigv4): widen the signing-key type for workers-types 5.20261205
+
+The SigV4 key derivation declared its running key as `Uint8Array<ArrayBuffer>` by inference from
+`TextEncoder.encode`, while `hmac()` returns `Uint8Array<ArrayBufferLike>`. The
+`@cloudflare/workers-types` 5.20261205 bump made that assignment a type error. The key is now
+annotated `Uint8Array`. Types only; no runtime change.
+
 ### fix(config): drop the dark vivijure-tail tail consumer (cp#581)
 
 The fleet render bound `tail_consumers = [ { service = "vivijure-tail" } ]` (cp#48), and
