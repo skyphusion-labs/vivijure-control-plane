@@ -17,6 +17,8 @@ on:
   # (base = another branch) matches nothing and runs ZERO checks, which GitHub reports as
   # "no checks reported" -- reads as fine, means unverified.
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions:
@@ -103,10 +105,10 @@ jobs:
       # Zero commits in range is exit 2, never a pass. Range tips via env, never shell-interpolated
       # message text. Rides this `ci` job for the same ruleset reason as the body guard.
       - name: Commit messages carry no issue-linking keyword
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: python3 scripts/commit-message-guard.py
 
       # tsc is NOT part of the vitest run, so type errors pass tests silently. This is the gate.
